@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-// Enums for opcodes [cite: 526, 527]
+// Enums for opcodes 
 typedef enum {
     OP_R_TYPE   = 0x33,
     OP_I_ARITH  = 0x13,
@@ -16,7 +16,7 @@ typedef enum {
     OP_AUIPC    = 0x17
 } opcode_t;
 
-// Struct to hold decoded instruction [cite: 470, 479, 1152]
+// Struct to hold decoded instruction 
 typedef struct {
     uint32_t opcode;
     uint32_t rd;

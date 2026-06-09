@@ -26,84 +26,10 @@ void decode_instruction(uint32_t inst, decoded_instr_t *decoded) {
             else strcpy(decoded->mnemonic, "UNKNOWN");
             break;
 
-       case OP_I_ARITH:
-            decoded->type = 'I';
-            decoded->imm = SIGN_EXTEND(EXTRACT_BITS(inst, 31, 20), 12);
-            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "addi");
-            else if (decoded->funct3 == 0x2) strcpy(decoded->mnemonic, "slti");
-            else if (decoded->funct3 == 0x3) strcpy(decoded->mnemonic, "sltiu");
-            else if (decoded->funct3 == 0x4) strcpy(decoded->mnemonic, "xori");
-            else if (decoded->funct3 == 0x6) strcpy(decoded->mnemonic, "ori");
-            else if (decoded->funct3 == 0x7) strcpy(decoded->mnemonic, "andi");
-            // For shift instructions, the top 7 bits of the immediate act as a funct7 [cite: 1139]
-            else if (decoded->funct3 == 0x1 && decoded->funct7 == 0x00) { strcpy(decoded->mnemonic, "slli"); decoded->imm &= 0x1F; }
-            else if (decoded->funct3 == 0x5 && decoded->funct7 == 0x00) { strcpy(decoded->mnemonic, "srli"); decoded->imm &= 0x1F; }
-            else if (decoded->funct3 == 0x5 && decoded->funct7 == 0x20) { strcpy(decoded->mnemonic, "srai"); decoded->imm &= 0x1F; }
-            else strcpy(decoded->mnemonic, "UNKNOWN");
-            break;
+       
 
-        case OP_LOAD:
-            decoded->type = 'I'; 
-            decoded->imm = SIGN_EXTEND(EXTRACT_BITS(inst, 31, 20), 12);
-            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "lb");
-            else if (decoded->funct3 == 0x1) strcpy(decoded->mnemonic, "lh");
-            else if (decoded->funct3 == 0x2) strcpy(decoded->mnemonic, "lw");
-            else if (decoded->funct3 == 0x4) strcpy(decoded->mnemonic, "lbu");
-            else if (decoded->funct3 == 0x5) strcpy(decoded->mnemonic, "lhu");
-            else strcpy(decoded->mnemonic, "UNKNOWN");
-            break;
-
-        case OP_STORE:
-            decoded->type = 'S';
-            // S-type imm: inst[31:25] concatenated with inst[11:7] [
-            decoded->imm = SIGN_EXTEND((EXTRACT_BITS(inst, 31, 25) << 5) | EXTRACT_BITS(inst, 11, 7), 12);
-            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "sb");
-            else if (decoded->funct3 == 0x1) strcpy(decoded->mnemonic, "sh");
-            else if (decoded->funct3 == 0x2) strcpy(decoded->mnemonic, "sw");
-            else strcpy(decoded->mnemonic, "UNKNOWN");
-            break;
-
-        case OP_BRANCH:
-            decoded->type = 'B';
-            // B-type imm: inst[31]<<12 | inst[7]<<11 | inst[30:25]<<5 | inst[11:8]<<1 
-            decoded->imm = SIGN_EXTEND((EXTRACT_BITS(inst, 31, 31) << 12) |
-                                       (EXTRACT_BITS(inst, 7, 7)   << 11) |
-                                       (EXTRACT_BITS(inst, 30, 25) << 5)  |
-                                       (EXTRACT_BITS(inst, 11, 8)  << 1), 13);
-            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "beq");
-            else if (decoded->funct3 == 0x1) strcpy(decoded->mnemonic, "bne");
-            else if (decoded->funct3 == 0x4) strcpy(decoded->mnemonic, "blt");
-            else if (decoded->funct3 == 0x5) strcpy(decoded->mnemonic, "bge");
-            else if (decoded->funct3 == 0x6) strcpy(decoded->mnemonic, "bltu");
-            else if (decoded->funct3 == 0x7) strcpy(decoded->mnemonic, "bgeu");
-            else strcpy(decoded->mnemonic, "UNKNOWN");
-            break;
-
-        case OP_LUI:
-        case OP_AUIPC:
-            decoded->type = 'U';
-            // U-type imm: inst[31:12] shifted up by 12 (lower 12 bits are 0) 
-            decoded->imm = EXTRACT_BITS(inst, 31, 12) << 12;
-            if (decoded->opcode == OP_LUI) strcpy(decoded->mnemonic, "lui");
-            else strcpy(decoded->mnemonic, "auipc");
-            break;
-
-        case OP_JAL:
-            decoded->type = 'J';
-            // J-type imm: inst[31]<<20 | inst[19:12]<<12 | inst[20]<<11 | inst[30:21]<<1 
-            decoded->imm = SIGN_EXTEND((EXTRACT_BITS(inst, 31, 31) << 20) |
-                                       (EXTRACT_BITS(inst, 19, 12) << 12) |
-                                       (EXTRACT_BITS(inst, 20, 20) << 11) |
-                                       (EXTRACT_BITS(inst, 30, 21) << 1), 21);
-            strcpy(decoded->mnemonic, "jal");
-            break;
-
-        case OP_JALR:
-            decoded->type = 'I'; // JALR uses the I-type encoding format 
-            decoded->imm = SIGN_EXTEND(EXTRACT_BITS(inst, 31, 20), 12);
-            if (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "jalr");
-            else strcpy(decoded->mnemonic, "UNKNOWN");
-            break;
+        
+          
 
         default:
             decoded->type = 'X';
