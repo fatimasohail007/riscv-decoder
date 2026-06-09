@@ -26,6 +26,43 @@ void decode_instruction(uint32_t inst, decoded_instr_t *decoded) {
             else strcpy(decoded->mnemonic, "UNKNOWN");
             break;
 
+    case OP_I_ARITH:
+            decoded->type = 'I';
+            decoded->imm = SIGN_EXTEND(EXTRACT_BITS(inst, 31, 20), 12);
+            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "addi");
+            else if (decoded->funct3 == 0x2) strcpy(decoded->mnemonic, "slti");
+            else if (decoded->funct3 == 0x3) strcpy(decoded->mnemonic, "sltiu");
+            else if (decoded->funct3 == 0x4) strcpy(decoded->mnemonic, "xori");
+            else if (decoded->funct3 == 0x6) strcpy(decoded->mnemonic, "ori");
+            else if (decoded->funct3 == 0x7) strcpy(decoded->mnemonic, "andi");
+            // For shift instructions, the top 7 bits of the immediate act as a funct7 [cite: 1139]
+            else if (decoded->funct3 == 0x1 && decoded->funct7 == 0x00) { strcpy(decoded->mnemonic, "slli"); decoded->imm &= 0x1F; }
+            else if (decoded->funct3 == 0x5 && decoded->funct7 == 0x00) { strcpy(decoded->mnemonic, "srli"); decoded->imm &= 0x1F; }
+            else if (decoded->funct3 == 0x5 && decoded->funct7 == 0x20) { strcpy(decoded->mnemonic, "srai"); decoded->imm &= 0x1F; }
+            else strcpy(decoded->mnemonic, "UNKNOWN");
+            break;
+
+        case OP_LOAD:
+            decoded->type = 'I'; // Loads use the I-type encoding format 
+            decoded->imm = SIGN_EXTEND(EXTRACT_BITS(inst, 31, 20), 12);
+            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "lb");
+            else if (decoded->funct3 == 0x1) strcpy(decoded->mnemonic, "lh");
+            else if (decoded->funct3 == 0x2) strcpy(decoded->mnemonic, "lw");
+            else if (decoded->funct3 == 0x4) strcpy(decoded->mnemonic, "lbu");
+            else if (decoded->funct3 == 0x5) strcpy(decoded->mnemonic, "lhu");
+            else strcpy(decoded->mnemonic, "UNKNOWN");
+            break;
+
+        case OP_STORE:
+            decoded->type = 'S';
+            // S-type imm: inst[31:25] concatenated with inst[11:7]
+            decoded->imm = SIGN_EXTEND((EXTRACT_BITS(inst, 31, 25) << 5) | EXTRACT_BITS(inst, 11, 7), 12);
+            if      (decoded->funct3 == 0x0) strcpy(decoded->mnemonic, "sb");
+            else if (decoded->funct3 == 0x1) strcpy(decoded->mnemonic, "sh");
+            else if (decoded->funct3 == 0x2) strcpy(decoded->mnemonic, "sw");
+            else strcpy(decoded->mnemonic, "UNKNOWN");
+            break;
+
        
 
         
